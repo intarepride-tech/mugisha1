@@ -1216,3 +1216,75 @@ body,
   vertical-align: -3px;
   display: inline-block;
 }
+/* -------------------------------------------------------------------------- */
+/* Bean variety picker (photo cards)                                          */
+/* -------------------------------------------------------------------------- */
+
+.am-avatar-spacer {
+  visibility: hidden;
+}
+
+.am-variety-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: min(78%, 320px);
+  animation: amFadeInUp 0.28s ease both;
+}
+
+.am-variety-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #111b21;
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.am-variety-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  background: #e9edef;
+}
+
+.am-variety-card span {
+  padding: 7px 8px 8px;
+  text-align: center;
+}
+
+.am-variety-card:not(:disabled):active {
+  transform: scale(0.97);
+  border-color: #18864b;
+}
+
+.am-variety-card:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.am-bubble.has-image {
+  padding: 4px 4px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: center;
+}
+
+.am-bubble-image {
+  width: 160px;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+}

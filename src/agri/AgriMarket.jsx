@@ -34,7 +34,8 @@ const CROP_TYPES = {
 
   ibishyimbo: {
     name: "Ibishyimbo",
-    emoji: "🫘",
+    // No emoji: the bean emoji is missing on many Android phones and shows as a box.
+    emoji: "",
     aliases: [
       "ibishyimbo",
       "gurugari",
@@ -65,21 +66,25 @@ const BEAN_VARIETIES = {
     name: "Shyushya",
     aliases: ["shyushya"],
     image: "/images/Shyushya.png",
+    thumb: "/images/beans/shyushya.jpg",
   },
   colta: {
     name: "Colta",
     aliases: ["colta", "koluta"],
     image: "/images/colta.png",
+    thumb: "/images/beans/colta.jpg",
   },
   zahabu: {
     name: "Zahabu",
     aliases: ["zahabu"],
     image: "/images/zahabu.png",
+    thumb: "/images/beans/zahabu.jpg",
   },
   mutiki: {
     name: "Mutiki",
     aliases: ["mutiki"],
     image: "/images/Mutiki.png",
+    thumb: "/images/beans/mutiki.jpg",
   },
 };
 function findBeanVariety(value) {
@@ -176,7 +181,7 @@ const QUESTIONS = [
 
   {
     key: "variety",
-    text: "Ok, ibishyimbo ufite ni bihe: Shyushya, Colta, Zahabu cg Mutiki? 🫘",
+    text: "Ok, ibishyimbo ufite ni bihe? Kanda ku ifoto yabyo, cyangwa wandike izina.",
     placeholder: "Urugero: Mutiki",
     validate: (value) => {
       const variety = findBeanVariety(value);
@@ -320,14 +325,50 @@ function TypingRow() {
   );
 }
 
-function MessageRow({ msg }) {
+function VarietyPicker({ active, onPick }) {
+  return (
+    <div className="am-variety-grid">
+      {Object.values(BEAN_VARIETIES).map((variety) => (
+        <button
+          key={variety.name}
+          type="button"
+          className="am-variety-card"
+          disabled={!active}
+          onClick={() => onPick?.(variety.name)}
+        >
+          <img
+            src={variety.thumb}
+            alt={variety.name}
+            loading="lazy"
+            decoding="async"
+          />
+          <span>{variety.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function MessageRow({ msg, pickerActive, onPick }) {
   const isUser = msg.from === "user";
+
+  if (msg.kind === "varieties") {
+    return (
+      <div className="am-bubble-row assistant">
+        <span className="am-avatar am-avatar-spacer" />
+        <VarietyPicker active={pickerActive} onPick={onPick} />
+      </div>
+    );
+  }
 
   return (
     <div className={`am-bubble-row ${isUser ? "user" : "assistant"}`}>
       {!isUser && <span className="am-avatar"><ZaoDealLogo size={26} /></span>}
 
-      <div className={`am-bubble ${isUser ? "user" : "assistant"}`}>
+      <div className={`am-bubble ${isUser ? "user" : "assistant"}${msg.image ? " has-image" : ""}`}>
+        {msg.image && (
+          <img className="am-bubble-image" src={msg.image} alt={msg.text} />
+        )}
         {msg.text}
       </div>
     </div>
@@ -369,13 +410,14 @@ function ZaoDealChat({ onExit }) {
   }
 
   const pushUser = useCallback(
-    (text) => {
+    (text, image) => {
       setMessages((current) => [
         ...current,
         {
           id: nextMessageId(),
           from: "user",
           text,
+          image,
         },
       ]);
 
@@ -533,6 +575,11 @@ function ZaoDealChat({ onExit }) {
 
       if (crop.name === "Ibishyimbo") {
         await pushBot(QUESTIONS[nextStep].text, 650);
+        setMessages((current) => [
+          ...current,
+          { id: nextMessageId(), from: "assistant", kind: "varieties" },
+        ]);
+        scrollToEnd();
       } else {
         const quantityStep = nextStep + 1;
         setStep(quantityStep);
@@ -542,7 +589,12 @@ function ZaoDealChat({ onExit }) {
       return;
     }
 
-    pushUser(rawValue);
+    if (question.key === "variety") {
+      const picked = findBeanVariety(rawValue);
+      pushUser(picked ? picked.name : rawValue, picked?.thumb);
+    } else {
+      pushUser(rawValue);
+    }
     setInputValue("");
 
     const nextAnswers = {
@@ -576,7 +628,7 @@ function ZaoDealChat({ onExit }) {
       setAnswers(nextAnswersWithVariety);
 
       await pushBot(
-        `Ni byiza! 🫘 Ibishyimbo bya ${variety.name}.`,
+        `Ni byiza! Ibishyimbo bya ${variety.name}.`,
         500
       );
 
@@ -920,6 +972,13 @@ function ZaoDealChat({ onExit }) {
               <MessageRow
                 key={message.id}
                 msg={message}
+                pickerActive={
+                  currentQuestion?.key === "variety" &&
+                  !typing &&
+                  !submitting &&
+                  !completed
+                }
+                onPick={(name) => advance(name)}
               />
             ))}
 
