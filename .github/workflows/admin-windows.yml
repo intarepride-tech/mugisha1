@@ -1,0 +1,39 @@
+name: Build Zao Deal Admin for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "admin-desktop/**"
+      - ".github/workflows/admin-windows.yml"
+
+jobs:
+  build:
+    name: Build Windows installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install tools
+        working-directory: admin-desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Build installer
+        working-directory: admin-desktop
+        run: npm run dist
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: zao-deal-admin-windows
+          path: admin-desktop/release/*.exe
+          if-no-files-found: error

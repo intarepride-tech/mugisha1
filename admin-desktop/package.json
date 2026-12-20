@@ -1,0 +1,32 @@
+{
+  "name": "zao-deal-admin",
+  "productName": "Zao Deal Admin",
+  "version": "1.0.0",
+  "description": "Zao Deal admin panel for Windows",
+  "author": "Zao Deal",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "com.zaodeal.admin",
+    "productName": "Zao Deal Admin",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.js", "offline.html", "package.json"],
+    "win": { "target": "nsis", "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Zao Deal Admin",
+      "artifactName": "Zao-Deal-Admin-Setup-${version}.exe"
+    }
+  }
+}
