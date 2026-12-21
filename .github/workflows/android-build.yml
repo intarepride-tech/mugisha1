@@ -10,6 +10,8 @@ jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # needed to publish the APK on GitHub Releases
 
     steps:
       - name: Checkout repository
@@ -95,3 +97,27 @@ jobs:
           name: zao-deal-play-store-aab
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
+      # ---- Public download for the website ----
+      # Only runs when you press "Run workflow" on the Actions page,
+      # so ordinary pushes never reach farmers by accident.
+      - name: Build signed release APK (website download)
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/zaodeal-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew assembleRelease
+
+      - name: Publish APK on GitHub Releases
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk zao-deal.apk
+          gh release create "android-build-${{ github.run_number }}" zao-deal.apk \
+            --target "${{ github.sha }}" \
+            --title "Zao Deal Android (build ${{ github.run_number }})" \
+            --notes "App ya Zao Deal y'abahinzi. Kuramo zao-deal.apk." \
+            --latest
